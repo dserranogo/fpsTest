@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entendiendo los FPS: Cine vs Videojuegos</title>
+  <meta name="description" content="Descubre la diferencia entre los Cuadros Por Segundo (FPS) en el cine y los videojuegos. Una visualización interactiva para estudiantes.">
+  <link rel="stylesheet" href="styles.css">
+  <!-- Fuentes modernas: Outfit para encabezados, Inter para cuerpo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  
+  <div class="background-effects">
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+  </div>
+
+  <header class="app-header">
+    <div class="container">
+      <h1><span class="text-gradient">FPS</span> Demystified</h1>
+      <p class="subtitle">Entendiendo el movimiento en el Cine y los Videojuegos</p>
+    </div>
+  </header>
+
+  <main class="container">
+    
+    <section class="intro-section glass-panel">
+      <div class="content-box">
+        <h2>¿Qué son los FPS?</h2>
+        <p><strong>FPS</strong> significa <em>Frames Per Second</em> (Cuadros por Segundo o Fotogramas por Segundo). Es la cantidad de imágenes fijas que se muestran en pantalla durante un segundo para crear la ilusión de movimiento.</p>
+        <p>¿Alguna vez has dibujado en las esquinas de un libro y pasado las páginas rápidamente para ver una animación? ¡Eso es exactamente lo que hacen las pantallas modernas!</p>
+      </div>
+    </section>
+
+    <section class="comparison-section">
+      <div class="columns">
+        <div class="column glass-panel cinema-theme">
+          <div class="icon-container">
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><line x1="2" y1="7" x2="7" y2="7"></line><line x1="2" y1="17" x2="7" y2="17"></line><line x1="17" y1="17" x2="22" y2="17"></line><line x1="17" y1="7" x2="22" y2="7"></line></svg>
+          </div>
+          <h3>El Cine (24 FPS)</h3>
+          <p>La magia de Hollywood funciona a <strong>24 FPS</strong>. A esta velocidad, el cerebro conecta las imágenes sin problema, pero ¿por qué no se ve a "saltos"?</p>
+          <p>La clave es el <strong>Motion Blur</strong> (desenfoque de movimiento). Al grabar la realidad, los objetos rápidos dejan una estela en cada fotograma, lo que hace que nuestro cerebro perciba el movimiento como suave y natural, ¡dándole ese toque mágico!</p>
+        </div>
+
+        <div class="column glass-panel gaming-theme">
+          <div class="icon-container">
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="12" x2="10" y2="12"></line><line x1="8" y1="10" x2="8" y2="14"></line><line x1="15" y1="13" x2="15.01" y2="13"></line><line x1="18" y1="11" x2="18.01" y2="11"></line><rect x="2" y="6" width="20" height="12" rx="2"></rect></svg>
+          </div>
+          <h3>Videojuegos (60+ FPS)</h3>
+          <p>En un videojuego tú controlas la acción. Dependemos de tener la máxima precisión, y el ordenador genera cada "foto" de cero (sin el desenfoque del mundo real).</p>
+          <p>Jugar a 30 FPS puede sentirse rígido, por lo que <strong>60 FPS</strong> o más (como 120 FPS o 144 FPS) se considera el estándar ideal. ¡Al tener más fotogramas, la respuesta de tu mando es mucho más rápida y definida!</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="visualizer-section glass-panel">
+      <div class="visualizer-header">
+        <h2>Laboratorio Interactivo FPS</h2>
+        <p>Cambia los ajustes para ver cómo cambia la fluidez del movimiento.</p>
+      </div>
+
+      <div class="controls-panel">
+        <div class="control-group">
+          <label>Tasa de FPS: <span id="fps-display" class="highlight">60</span></label>
+          <div class="fps-buttons">
+            <button class="fps-btn" data-fps="15">15 (Lag)</button>
+            <button class="fps-btn" data-fps="24">24 (Cine)</button>
+            <button class="fps-btn" data-fps="30">30 (Consola Base)</button>
+            <button class="fps-btn active" data-fps="60">60 (Fluido)</button>
+            <button class="fps-btn" data-fps="120">120 (Pro Gamer)</button>
+          </div>
+        </div>
+        
+        <div class="control-group">
+          <label>Efecto Visual</label>
+          <label class="toggle-switch">
+            <input type="checkbox" id="motion-blur-toggle">
+            <span class="slider"></span>
+            <span class="toggle-label">Activar Desenfoque (Motion Blur)</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="canvas-container">
+        <!-- Visualizer Canvas -->
+        <canvas id="visualizerCanvas" width="800" height="300"></canvas>
+        <div class="fps-meter">FPS Actual: <span id="real-fps">0</span></div>
+      </div>
+
+    </section>
+
+    <section class="conclusion-section glass-panel">
+      <h2>En Resumen</h2>
+      <ul>
+        <li>🎥 <strong>Cine (24 FPS) + Desenfoque = Natural.</strong> Vemos la realidad en la pantalla.</li>
+        <li>🎮 <strong>Juegos (60+ FPS) = Preciso y Nítido.</strong> Más cuadros significan cálculos más rápidos y precisos para ganar tu partida.</li>
+      </ul>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>Creado para estudiantes de Educación Secundaria Obligatoria.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
