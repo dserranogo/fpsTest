@@ -88,17 +88,44 @@ function render() {
       drawGrid();
   }
 
-  // Draw the moving object
-  ctx.beginPath();
-  ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+  // Load the horse image
+  if (!ball.img) {
+    ball.img = new Image();
+    ball.img.src = 'horse.svg'; // Using the downloaded FontAwesome horse.svg
+  }
 
-  // Styling
-  ctx.fillStyle = '#06b6d4'; // Cyan
-  ctx.shadowColor = '#06b6d4';
-  ctx.shadowBlur = 15;
-  ctx.fill();
-  ctx.closePath();
+  // Draw the moving object (horse)
+  // ball.radius is used as half-size roughly
+  const size = ball.radius * 3; 
 
+  if (ball.img.complete) {
+    ctx.save();
+    
+    // Style as a white silhouette with cyan glow
+    ctx.shadowColor = '#06b6d4';
+    ctx.shadowBlur = 15;
+    
+    // If moving left (direction = -1), flip the image horizontally
+    if (ball.direction === -1) {
+      ctx.translate(ball.x + size/2, ball.y - size/2);
+      ctx.scale(-1, 1);
+      ctx.drawImage(ball.img, 0, 0, size, size);
+    } else {
+      ctx.drawImage(ball.img, ball.x - size/2, ball.y - size/2, size, size);
+    }
+    
+    ctx.restore();
+  } else {
+    // Fallback if image not loaded yet
+    ctx.beginPath();
+    ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+    ctx.fillStyle = '#06b6d4';
+    ctx.shadowColor = '#06b6d4';
+    ctx.shadowBlur = 15;
+    ctx.fill();
+    ctx.closePath();
+  }
+  
   // Reset shadow for next frame just in case
   ctx.shadowBlur = 0;
   
