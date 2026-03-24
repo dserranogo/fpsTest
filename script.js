@@ -1,14 +1,18 @@
 // Global State
 let targetFPS = 60;
 let isMotionBlurEnabled = false;
+let isPlaying = true;
 
 // DOM Elements
 const canvas = document.getElementById('visualizerCanvas');
 const ctx = canvas.getContext('2d');
 const fpsDisplay = document.getElementById('fps-display');
 const realFpsDisplay = document.getElementById('real-fps');
-const fpsButtons = document.querySelectorAll('.fps-btn');
+const fpsButtons = document.querySelectorAll('.fps-btn:not(#play-pause-btn):not(#step-back-btn):not(#step-forward-btn)');
 const motionBlurToggle = document.getElementById('motion-blur-toggle');
+const playPauseBtn = document.getElementById('play-pause-btn');
+const stepBackBtn = document.getElementById('step-back-btn');
+const stepForwardBtn = document.getElementById('step-forward-btn');
 
 // Dimensions
 const width = canvas.width;
@@ -117,24 +121,23 @@ function gameLoop(timestamp) {
   // Calculate delta time
   const dt = timestamp - lastTime;
   
-  // Logical update happens ideally every real frame so it's smooth
-  // However, we only render based on the target FPS rate!
   const timeSinceLastFrame = timestamp - lastFrameTime;
   const interval = getInterval();
   
-  if (timeSinceLastFrame >= interval) {
-    // We arrived at a render tick
-    
-    // We update state predicting where it should be NOW based on the time since last render
-    updateState(timeSinceLastFrame);
-    
-    render();
-    
-    // Count this as a rendered frame
-    frameCount++;
-    
-    // Adjust lastFrameTime to account for slight delays over the interval, keeping steady rhythm
-    lastFrameTime = timestamp - (timeSinceLastFrame % interval);
+  if (isPlaying) {
+    if (timeSinceLastFrame >= interval) {
+      // We update state predicting where it should be NOW based on the time since last render
+      updateState(timeSinceLastFrame);
+      
+      render();
+      frameCount++;
+      
+      // Adjust lastFrameTime to account for slight delays over the interval, keeping steady rhythm
+      lastFrameTime = timestamp - (timeSinceLastFrame % interval);
+    }
+  } else {
+    // If paused, just keep pushing lastFrameTime forward so it doesn't suddenly speed up on resume
+    lastFrameTime = timestamp;
   }
 
   // Update Real FPS counter once a second
@@ -148,6 +151,16 @@ function gameLoop(timestamp) {
   requestAnimationFrame(gameLoop);
 }
 
+function stepFrame(forward = true) {
+  if (isPlaying) return; // Sólo avanza si está pausado
+  
+  const interval = getInterval();
+  const dt = forward ? interval : -interval;
+  
+  updateState(dt);
+  render();
+}
+
 // Event Listeners
 fpsButtons.forEach(btn => {
   btn.addEventListener('click', (e) => {
@@ -159,6 +172,21 @@ fpsButtons.forEach(btn => {
     fpsDisplay.textContent = newFPS;
   });
 });
+
+playPauseBtn.addEventListener('click', () => {
+  isPlaying = !isPlaying;
+  playPauseBtn.innerHTML = isPlaying ? '⏸️ Pausa' : '▶️ Jugar';
+  if (!isPlaying) {
+    playPauseBtn.classList.remove('text-gradient');
+    playPauseBtn.style.color = 'var(--text-main)';
+  } else {
+    playPauseBtn.classList.add('text-gradient');
+    playPauseBtn.style.color = '';
+  }
+});
+
+stepBackBtn.addEventListener('click', () => stepFrame(false));
+stepForwardBtn.addEventListener('click', () => stepFrame(true));
 
 motionBlurToggle.addEventListener('change', (e) => {
   isMotionBlurEnabled = e.target.checked;
