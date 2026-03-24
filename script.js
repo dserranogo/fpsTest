@@ -39,18 +39,12 @@ function getInterval() {
 }
 
 function updateState(dt) {
-  // Always update position smoothly based on time difference
-  // This ensures the ball travels at the same real-world speed regardless of FPS.
-  ball.x += ball.speed * ball.direction * (dt / 1000);
+  // Update animation clock only when state updates to sync with FPS
+  ball.animationClock = (ball.animationClock || 0) + Math.abs(dt);
 
-  // Bounce off edges
-  if (ball.x + ball.radius > width - 20) {
-    ball.x = width - 20 - ball.radius;
-    ball.direction = -1;
-  } else if (ball.x - ball.radius < 20) {
-    ball.x = 20 + ball.radius;
-    ball.direction = 1;
-  }
+  // Keep the horse strictly in the center
+  ball.x = width / 2;
+  ball.y = height / 2;
 }
 
 function drawGrid() {
@@ -88,31 +82,38 @@ function render() {
       drawGrid();
   }
 
-  // Load the horse image
-  if (!ball.img) {
-    ball.img = new Image();
-    ball.img.src = 'horse.svg'; // Using the downloaded FontAwesome horse.svg
+  // Load the horse frames
+  if (!ball.frames) {
+    ball.frames = [];
+    ball.totalFrames = 15;
+    for (let i = 0; i < ball.totalFrames; i++) {
+      const img = new Image();
+      img.src = `frame_${i}.png`;
+      ball.frames.push(img);
+    }
   }
 
-  // Draw the moving object (horse)
-  // ball.radius is used as half-size roughly
-  const size = ball.radius * 3; 
+  // Determine current frame based on the animation clock
+  const msPerSpriteFrame = 50; // Controls how fast the horse's legs move
+  const currentSpriteIndex = Math.floor((ball.animationClock || 0) / msPerSpriteFrame) % ball.totalFrames;
+  const currentImg = ball.frames[currentSpriteIndex];
 
-  if (ball.img.complete) {
+  // Draw the moving object (animated horse)
+  // Scale it nicely based on the radius variable
+  const sizeX = ball.radius * 6; 
+  const sizeY = ball.radius * 4.5; 
+
+  if (currentImg && currentImg.complete) {
     ctx.save();
     
-    // Style as a white silhouette with cyan glow
-    ctx.shadowColor = '#06b6d4';
-    ctx.shadowBlur = 15;
+    // The original GIF has a yellowish/light background and dark horse.
+    // Invert it to get a white horse on dark background.
+    // Adding 'screen' composite mode makes the dark background transparent against our black canvas!
+    ctx.filter = 'invert(1) drop-shadow(0 0 5px #06b6d4)';
+    ctx.globalCompositeOperation = 'screen';
     
-    // If moving left (direction = -1), flip the image horizontally
-    if (ball.direction === -1) {
-      ctx.translate(ball.x + size/2, ball.y - size/2);
-      ctx.scale(-1, 1);
-      ctx.drawImage(ball.img, 0, 0, size, size);
-    } else {
-      ctx.drawImage(ball.img, ball.x - size/2, ball.y - size/2, size, size);
-    }
+    // Draw the horse fixed in the center
+    ctx.drawImage(currentImg, ball.x - sizeX/2, ball.y - sizeY/2, sizeX, sizeY);
     
     ctx.restore();
   } else {
